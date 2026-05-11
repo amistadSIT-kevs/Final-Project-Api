@@ -6,11 +6,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-mongoose.connect("mongodb://20253253_db_user:llfPag0lTEYalFSd@ac-c0lg2vc-shard-00-00.cin4reg.mongodb.net:27017,ac-c0lg2vc-shard-00-01.cin4reg.mongodb.net:27017,ac-c0lg2vc-shard-00-02.cin4reg.mongodb.net:27017/apptech?ssl=true&replicaSet=atlas-uan24d-shard-0&authSource=admin&retryWrites=true&w=majority")
-    .then(() => console.log("Successfully Connected to MongoDB"))
-    .catch(console.error);
+const mongoURI = process.env.MONGO_URI;
 
-// Feedback Schema
+mongoose.connect(mongoURI)
+    .then(() => console.log("Successfully Connected to MongoDB"))
+    .catch((err) => console.error("MongoDB connection error:", err));
+
 const feedbackSchema = new mongoose.Schema({
     teacherName: String,
     subject: String,
@@ -18,9 +19,9 @@ const feedbackSchema = new mongoose.Schema({
     comments: String,
     date: { type: Date, default: Date.now }
 });
+
 const Feedback = mongoose.model("Feedback", feedbackSchema, "Feedback");
 
-// GET all feedbacks
 app.get("/api/feedbacks", async (req, res) => {
     try {
         const feedbacks = await Feedback.find().sort({ date: -1 });
@@ -30,7 +31,6 @@ app.get("/api/feedbacks", async (req, res) => {
     }
 });
 
-// GET single feedback
 app.get("/api/feedbacks/:id", async (req, res) => {
     try {
         const feedback = await Feedback.findById(req.params.id);
@@ -41,7 +41,6 @@ app.get("/api/feedbacks/:id", async (req, res) => {
     }
 });
 
-// POST create feedback
 app.post("/api/feedbacks", async (req, res) => {
     try {
         const newFeedback = await Feedback.create(req.body);
@@ -51,7 +50,6 @@ app.post("/api/feedbacks", async (req, res) => {
     }
 });
 
-// PUT update feedback
 app.put("/api/feedbacks/:id", async (req, res) => {
     try {
         const updated = await Feedback.findByIdAndUpdate(
@@ -66,7 +64,6 @@ app.put("/api/feedbacks/:id", async (req, res) => {
     }
 });
 
-// DELETE feedback
 app.delete("/api/feedbacks/:id", async (req, res) => {
     try {
         const deleted = await Feedback.findByIdAndDelete(req.params.id);
@@ -78,4 +75,6 @@ app.delete("/api/feedbacks/:id", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
